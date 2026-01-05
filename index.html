@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>個人消費紀錄系統</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 20px;
+        }
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        h1 {
+            text-align: center;
+        }
+        input, button {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>個人消費紀錄</h1>
+
+    <label>物品</label>
+    <input type="text" id="item">
+
+    <label>價格</label>
+    <input type="number" id="price">
+
+    <label>消費日期</label>
+    <input type="date" id="date">
+
+    <button onclick="addExpense()">新增消費</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>物品</th>
+                <th>價格</th>
+                <th>日期</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody id="expenseList"></tbody>
+    </table>
+</div>
+
+<script>
+    // 從 localStorage 讀取資料
+    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+    // 初始化畫面
+    renderList();
+
+    function addExpense() {
+        const item = document.getElementById("item").value;
+        const price = document.getElementById("price").value;
+        const date = document.getElementById("date").value;
+
+        if (!item || !price || !date) {
+            alert("請填寫完整資料");
+            return;
+        }
+
+        expenses.push({
+            item: item,
+            price: Number(price),
+            date: date
+        });
+
+        saveData();
+        renderList();
+        clearInput();
+    }
+
+    function deleteExpense(index) {
+        expenses.splice(index, 1);
+        saveData();
+        renderList();
+    }
+
+    function renderList() {
+        const list = document.getElementById("expenseList");
+        list.innerHTML = "";
+
+        expenses.forEach((exp, index) => {
+            list.innerHTML += `
+                <tr>
+                    <td>${exp.item}</td>
+                    <td>${exp.price}</td>
+                    <td>${exp.date}</td>
+                    <td>
+                        <button class="delete-btn" onclick="deleteExpense(${index})">
+                            刪除
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function saveData() {
+        localStorage.setItem("expenses", JSON.stringify(expenses));
+    }
+
+    function clearInput() {
+        document.getElementById("item").value = "";
+        document.getElementById("price").value = "";
+        document.getElementById("date").value = "";
+    }
+</script>
+
+</body>
+</html>
